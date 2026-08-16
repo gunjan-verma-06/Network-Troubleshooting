@@ -1,0 +1,8 @@
+conf t
+interface g0/0
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+
+interface g0/1
+ip address 10.0.0.9 255.255.255.252
+no shutdown

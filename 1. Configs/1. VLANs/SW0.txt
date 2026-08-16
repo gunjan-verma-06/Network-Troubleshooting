@@ -1,0 +1,10 @@
+enable
+conf t
+vlan 10
+name USERS
+vlan 20
+name ADMIN
+vlan 30
+name SERVERS
+
+

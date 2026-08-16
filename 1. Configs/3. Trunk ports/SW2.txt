@@ -1,0 +1,4 @@
+interface fa0/23
+switchport mode trunk
+interface fa0/22
+switchport mode trunk

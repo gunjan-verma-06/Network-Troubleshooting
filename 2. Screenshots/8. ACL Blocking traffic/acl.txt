@@ -1,0 +1,58 @@
+# Case 08 — ACL Blocking Traffic
+
+Problem: An Access Control List (ACL) was intentionally configured on Router0 to block traffic from the Users VLAN (192.168.10.0/24) to the Server VLAN (192.168.30.0/24), while still allowing traffic to the Admin VLAN. This was done to simulate an ACL misconfiguration or intentional traffic restriction.
+
+===============================================================================================
+Symptoms:
+
+* PC0 from the Users VLAN could not reach the Server VLAN.
+* ping 192.168.30.2 from PC0 failed.
+* PC0 could still reach the Admin VLAN.
+* The ACL showed matching packets for the denied traffic.
+* The routing and VLAN configuration were working, but the ACL prevented the specific traffic.
+
+===============================================================================================
+Commands Used:
+show access-lists
+ping 192.168.30.2
+ping 192.168.20.2
+
+===============================================================================================
+Root Cause: An extended ACL was configured to deny traffic from the Users VLAN 192.168.10.0/24 to the Server VLAN 192.168.30.0/24.
+
+ACL Configuration:
+access-list 100 deny ip 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255
+access-list 100 permit ip any any
+
+The ACL was applied to the outbound interfaces on Router0.
+Because the network uses multiple OSPF paths, the ACL was applied to both relevant interfaces to ensure the traffic was blocked regardless of the path.
+
+===============================================================================================
+Fix: Remove the ACL from the interfaces and delete the ACL after testing:
+conf t
+interface g0/0
+no ip access-group 100 out
+interface g0/1
+no ip access-group 100 out
+no access-list 100
+end
+
+===============================================================================================
+Verification:
+First verify the ACL configuration and matches: show access-lists
+Test access to the Server VLAN: ping 192.168.30.2
+Expected result after fixing: Reply from 192.168.30.2
+Test access to the Admin VLAN: ping 192.168.20.2
+Expected result: Reply from 192.168.20.2
+The Users VLAN should now be able to communicate with the Server VLAN after the ACL is removed.
+
+===============================================================================================
+Troubleshooting Summary:
+
+| Item         | Result                                      |
+| ------------ | ------------------------------------------- |
+| Problem      | ACL blocking Users VLAN traffic             |
+| Layer        | Layer 3 / Network Security                  |
+| Root Cause   | ACL denied Users VLAN to Server VLAN        |
+| Fix          | Removed ACL 100 from Router0                |
+| Verification | show access-lists + ping                    |

@@ -1,0 +1,52 @@
+# Case 04 — STP Blocking Port
+
+Problem: An additional cable was intentionally connected between Switch0 and Switch2 to create a Layer 2 loop. This simulates a redundant switch path and allows Spanning Tree Protocol (STP) to place one port into the blocking state to prevent the loop.
+===============================================================================================
+Symptoms
+
+* A Layer 2 loop was created between the switches.
+* One switch port entered the blocking state.
+* STP selected an alternate path to prevent the loop.
+* One port was shown as BLK (Blocking) instead of FWD (Forwarding).
+* The redundant link was not used for normal traffic.
+
+===============================================================================================
+
+Commands Used:
+show spanning-tree
+show spanning-tree vlan 10
+show interfaces trunk
+
+===============================================================================================
+Root Cause: An additional link was created between Switch0 and Switch2, resulting in a triangle topology:
+
+Switch0 ↔ Switch1
+Switch1 ↔ Switch2
+Switch0 ↔ Switch2
+
+This created a redundant Layer 2 path.
+
+STP detected the loop and automatically placed one of the redundant ports into the blocking state to prevent broadcast loops and duplicate frames.
+
+===============================================================================================
+Fix:
+Remove the additional cable between Switch0 and Switch2.
+After removing the cable, wait a few seconds for STP to reconverge.
+
+===============================================================================================
+Verification:
+Check the STP status on each switch: show spanning-tree
+Check STP for VLAN 10: show spanning-tree vlan 10
+Then verify trunk links: show interfaces trunk
+The previously blocked redundant port should no longer be required because the Layer 2 loop has been removed.
+
+===============================================================================================
+Troubleshooting Summary
+
+| Item         | Result                                  |
+| ------------ | --------------------------------------- |
+| Problem      | STP blocking port                       |
+| Layer        | Layer 2                                 |
+| Root Cause   | Redundant link created a Layer 2 loop   |
+| Fix          | Removed the extra Switch0-Switch2 link  |
+| Verification | STP + trunk status                      |

@@ -1,0 +1,5 @@
+interface g0/2
+no shutdown
+interface g0/2.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0

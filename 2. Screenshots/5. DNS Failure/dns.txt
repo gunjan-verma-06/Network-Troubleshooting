@@ -1,0 +1,56 @@
+# Case 05 — DNS Failure
+
+Problem: PC0 was intentionally configured with an incorrect DNS server address. The DNS server was changed from 192.168.30.2 to 192.168.30.100 to simulate a DNS resolution failure.
+
+===============================================================================================
+Symptoms:
+
+* PC0 could successfully ping the server using its IP address.
+* PC0 could not reach the server using its hostname.
+* ping 192.168.30.2 was successful.
+* ping server0 failed because hostname resolution was not working.
+* Network connectivity, routing, VLANs and the gateway were working correctly.
+* Only DNS name resolution was failing.
+
+===============================================================================================
+Commands Used:
+ping 192.168.30.2
+ping server0
+
+===============================================================================================
+Root Cause: PC0 was configured with the wrong DNS server address.
+Incorrect DNS Server: 192.168.30.100
+Correct DNS Server: 192.168.30.2
+The DNS service on Server0 also needs to be enabled and contain the DNS record: server0 → 192.168.30.2
+
+===============================================================================================
+Fix:
+On PC0, change the DNS Server back to: DNS Server: 192.168.30.2
+On Server0:
+Go to Services
+Open DNS
+Turn DNS Service ON
+
+Add the following DNS record:
+Name: server0
+Address: 192.168.30.2
+
+===============================================================================================
+Verification:
+First test connectivity using the server IP: ping 192.168.30.2
+Expected result: Reply from 192.168.30.2
+
+Then test hostname resolution: ping server0
+Expected result: Reply from 192.168.30.2
+If the IP ping works but the hostname ping fails, check the DNS server address, DNS service and DNS record.
+
+===============================================================================================
+Troubleshooting Summary:
+
+| Item         | Result                                      |
+| ------------ | ------------------------------------------- |
+| Problem      | DNS resolution failure                      |
+| Layer        | Application Layer                           |
+| Root Cause   | Wrong DNS server configured on PC0          |
+| Fix          | Changed DNS server to 192.168.30.2          |
+| Verification | Ping by IP + ping by hostname               |

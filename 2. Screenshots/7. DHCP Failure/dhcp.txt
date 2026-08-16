@@ -1,0 +1,64 @@
+# Case 07 — DHCP Failure
+
+Problem: PC0 was temporarily converted from a static IP configuration to DHCP mode to demonstrate a DHCP failure. DHCP was configured on Router0 and then the DHCP service was intentionally disabled to simulate a DHCP server/service failure.
+
+===============================================================================================
+Symptoms:
+
+* PC0 failed to obtain a valid IP address through DHCP.
+* PC0 received an address in the 169.254.x.x range.
+* The subnet mask was 255.255.0.0.
+* The default gateway was blank.
+* The DNS server was blank.
+* PC0 could not obtain the expected network configuration.
+
+===============================================================================================
+Commands Used:
+service dhcp
+ip dhcp pool VLAN10
+network 192.168.10.0 255.255.255.0
+default-router 192.168.10.1
+dns-server 192.168.30.2
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+
+===============================================================================================
+Root Cause: The DHCP service on Router0 was intentionally disabled using: no service dhcp
+Because the DHCP service was unavailable, PC0 could not obtain an IP address, default gateway or DNS server automatically.
+
+===============================================================================================
+Fix: Enable the DHCP service again on Router0:
+conf t
+service dhcp
+end
+Then renew DHCP on PC0.
+
+===============================================================================================
+Verification: 
+On PC0, open: Desktop → IP Configuration → DHCP
+PC0 should receive an address similar to:
+
+IP Address: 192.168.10.11
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.10.1
+DNS Server: 192.168.30.2
+
+Then verify connectivity:
+ping 192.168.10.1
+ping 192.168.30.2
+
+After completing the DHCP scenario, restore PC0 to its original static configuration:
+IP Address: 192.168.10.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.10.1
+DNS Server: 192.168.30.2
+
+===============================================================================================
+Troubleshooting Summary:
+
+| Item         | Result                                      |
+| ------------ | ------------------------------------------- |
+| Problem      | DHCP failure on PC0                         |
+| Layer        | Application Layer                           |
+| Root Cause   | DHCP service disabled on Router0            |
+| Fix          | Enabled DHCP service using service dhcp     |
+| Verification | DHCP configuration + ping                   |

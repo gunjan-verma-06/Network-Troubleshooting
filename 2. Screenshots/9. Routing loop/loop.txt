@@ -1,0 +1,95 @@
+# Case 10 — Routing Loop
+
+Problem: Wrong static routes were intentionally configured on Router0 and Router1 to create a routing loop. Router0 was configured to send traffic for the Admin VLAN to Router1, while Router1 was configured to send the same traffic back to Router0. The purpose was to simulate an incorrect routing configuration where packets repeatedly travel between two routers instead of reaching the destination network.
+
+===============================================================================================
+Symptoms:
+
+* PC0 could not successfully reach the Admin VLAN.
+* Packets repeatedly bounced between Router0 and Router1.
+* Traceroute showed a repeating hop pattern.
+* The same router IP addresses appeared repeatedly in the traceroute output.
+* Packets eventually expired because of the IP TTL.
+
+===============================================================================================
+Commands Used:
+
+show ip route 192.168.20.0
+ping 192.168.20.2
+tracert 192.168.20.2
+
+===============================================================================================
+Root Cause: Incorrect static routes were configured on both Router0 and Router1 for the Admin VLAN.
+Router0 was configured to send traffic for 192.168.20.0/24 to Router1: ip route 192.168.20.0 255.255.255.0 10.0.0.2
+Router1 was configured to send traffic for 192.168.20.0/24 back to Router0: ip route 192.168.20.0 255.255.255.0 10.0.0.1
+
+The correct Admin VLAN network is connected to Router2 through:
+Router2 G0/2
+IP Address: 192.168.20.1
+Network: 192.168.20.0/24
+
+As a result, the traffic path became: PC0 → Router0 → Router1 → Router0 → Router1 → ...
+The packet continued bouncing between Router0 and Router1 until the TTL expired.
+
+===============================================================================================
+Fix:
+Remove the incorrect static route from Router0:
+conf t
+no ip route 192.168.20.0 255.255.255.0 10.0.0.2
+end
+
+Remove the incorrect static route from Router1:
+conf t
+no ip route 192.168.20.0 255.255.255.0 10.0.0.1
+end
+
+The Admin VLAN is correctly connected to Router2, so Router2 should advertise 192.168.20.0/24 through OSPF.
+
+Router2 G0/2:
+interface g0/2
+ip address 192.168.20.1 255.255.255.0
+no shutdown
+end
+
+Router2 OSPF configuration should include:
+
+router ospf 1
+network 192.168.20.0 0.0.0.255 area 0
+
+After removing the incorrect static routes, R0 and R1 should learn the Admin VLAN route through OSPF.
+
+===============================================================================================
+Verification:
+Check the routing entry on Router0: show ip route 192.168.20.0
+Expected: O 192.168.20.0/24
+Check the routing entry on Router1: show ip route 192.168.20.0
+Expected: O 192.168.20.0/24
+Check the directly connected Admin VLAN on Router2: show ip route 192.168.20.0
+Expected: C 192.168.20.0/24 is directly connected, GigabitEthernet0/2
+Test connectivity from PC0: ping 192.168.20.2
+Then trace the route: tracert 192.168.20.2
+
+During the failure, the traceroute showed a repeating pattern similar to:
+192.168.10.1
+10.0.0.2
+10.0.0.1
+10.0.0.2
+10.0.0.1
+10.0.0.2
+10.0.0.1
+
+The repeated Router0 and Router1 addresses confirmed that the packet was stuck in a routing loop.
+
+After removing both incorrect static routes, the Admin VLAN became reachable through the correct OSPF path toward Router2.
+
+===============================================================================================
+Troubleshooting Summary:
+
+| Item         | Result                                      |
+| ------------ | ------------------------------------------- |
+| Problem      | Routing loop between Router0 and Router1    |
+| Layer        | Layer 3                                     |
+| Root Cause   | Incorrect static routes on R0 and R1        |
+| Fix          | Removed both incorrect static routes        |
+| Correct Path | R0/R1 → OSPF → R2 → Admin VLAN              |
+| Verification | Routing table + ping + traceroute           |

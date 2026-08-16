@@ -1,0 +1,37 @@
+# Case 01 — VLAN Mismatch
+
+Problem: PC0 was intentionally moved from VLAN 10 to VLAN 20 to simulate an incorrect switch-port VLAN assignment.
+===============================================================================================
+Symptoms
+* PC0 could not communicate as expected with PC1.
+* PC0 could not reach the expected VLAN 10 gateway.
+* The switch-port VLAN assignment was inconsistent with the intended network design.
+===============================================================================================
+Commands Used
+show vlan brief
+show interfaces fa0/1 switchport
+===============================================================================================
+Root Cause: The access port connected to PC0 was assigned to VLAN 20 instead of VLAN 10.
+===============================================================================================
+Fix
+interface fa0/1
+switchport mode access
+switchport access vlan 10
+===============================================================================================
+Verification
+show vlan brief
+
+Then test:
+ping 192.168.10.3
+ping 192.168.10.1
+
+===============================================================================================
+Troubleshooting Summary
+
+| Item         | Result                         |
+| ------------ | ------------------------------ |
+| Problem      | Incorrect VLAN assignment      |
+| Layer        | Layer 2                        |
+| Root Cause   | PC0 port assigned to VLAN 20   |
+| Fix          | Changed access VLAN to VLAN 10 |
+| Verification | VLAN table + ping              |

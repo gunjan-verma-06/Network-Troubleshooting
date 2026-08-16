@@ -1,0 +1,50 @@
+# Case 06 — Gateway Misconfiguration
+
+Problem: PC3 was intentionally configured with an incorrect default gateway. The correct gateway 192.168.20.1 was changed to 192.168.20.254 to simulate a default gateway configuration error.
+
+===============================================================================================
+Symptoms:
+
+* PC3 could communicate with devices in its local VLAN.
+* PC3 could not reach devices in other VLANs.
+* PC3 could not reach the Server VLAN.
+* Communication outside the local network failed because the default gateway was incorrect.
+
+===============================================================================================
+Commands Used:
+ipconfig
+ping 192.168.20.1
+tracert 192.168.30.2
+
+===============================================================================================
+Root Cause: PC3 was configured with an incorrect default gateway.
+Incorrect Gateway: 192.168.20.254
+Correct Gateway: 192.168.20.1
+
+The default gateway is required for PC3 to forward traffic to networks outside its local VLAN.
+
+===============================================================================================
+Fix: Change the default gateway on PC3 back to:
+IP Address: 192.168.20.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.20.1
+
+===============================================================================================
+Verification:
+First verify the IP configuration: ipconfig
+Test connectivity to the local VLAN: ping <local-device>
+Test the correct default gateway: ping 192.168.20.1
+Then test communication with the Server VLAN: ping 192.168.30.2
+Verify the path: tracert 192.168.30.2
+PC3 should now be able to communicate with devices in other VLANs and reach the Server VLAN.
+
+===============================================================================================
+Troubleshooting Summary:
+
+| Item         | Result                                      |
+| ------------ | ------------------------------------------- |
+| Problem      | Incorrect default gateway on PC3            |
+| Layer        | Layer 3                                     |
+| Root Cause   | Gateway changed to 192.168.20.254           |
+| Fix          | Changed gateway to 192.168.20.1             |
+| Verification | ipconfig + ping + traceroute                |

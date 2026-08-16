@@ -1,0 +1,52 @@
+# Case 02 — Wrong Subnet Mask
+
+Problem: PC1 was intentionally configured with the wrong subnet mask, changing it from 255.255.255.0 to 255.255.255.252 to simulate an IPv4 subnet configuration error.
+===============================================================================================
+Symptoms
+
+* PC1 could not communicate properly with PC0.
+* PC1 could not reach the default gateway.
+* PC1 could not reach the Admin VLAN.
+* Traceroute could fail or produce unexpected results.
+* ARP information might not populate correctly.
+
+===============================================================================================
+Commands Used
+ipconfig
+ping 192.168.10.2
+ping 192.168.10.1
+ping 192.168.20.2
+tracert 192.168.20.2
+arp -a
+===============================================================================================
+
+Root Cause: The subnet mask configured on PC1 was 255.255.255.252 instead of the correct subnet mask 255.255.255.0.
+===============================================================================================
+
+Fix: Set PC1's subnet mask back to:
+
+IP Address: 192.168.10.3
+Subnet Mask: 255.255.255.0
+
+===============================================================================================
+
+Verification
+ipconfig
+Then test:
+
+ping 192.168.10.2
+ping 192.168.10.1
+ping 192.168.20.2
+
+Then verify the path: tracert 192.168.20.2
+
+===============================================================================================
+Troubleshooting Summary
+
+| Item         | Result                                  |
+| ------------ | --------------------------------------- |
+| Problem      | Incorrect subnet mask on PC1            |
+| Layer        | Layer 3                                 |
+| Root Cause   | PC1 configured with 255.255.255.252     |
+| Fix          | Changed subnet mask to 255.255.255.0    |
+| Verification | ipconfig + ping + traceroute + ARP      |

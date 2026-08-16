@@ -1,0 +1,64 @@
+# Case 03 — OSPF Adjacency Failure
+
+Problem: Router2 was intentionally isolated from the network by shutting down both of its router-to-router links. This simulates an OSPF adjacency failure and causes the Admin VLAN connected to Router2 to become unreachable.
+
+===============================================================================================
+Symptoms
+
+* Admin VLAN 192.168.20.0/24 became unreachable.
+* PC0 could not ping PC3.
+* The OSPF neighbor relationship with Router2 disappeared.
+* The route to 192.168.20.0/24 disappeared from the routing table.
+* Ping to the Admin VLAN resulted in a timeout.
+
+===============================================================================================
+Commands Used
+show ip ospf neighbor
+show ip route
+ping 192.168.20.2
+
+===============================================================================================
+Root Cause: Both router-to-router links connected to Router2 were shut down.
+
+Router1:
+interface g0/1
+shutdown
+
+Router0:
+interface g0/2
+shutdown
+
+Because Router2 lost both of its OSPF connections, it became isolated from the OSPF network and its Admin VLAN route was no longer available.
+
+===============================================================================================
+
+Fix: Restore the Router2 links by bringing the interfaces back up.
+
+On Router1:
+interface g0/1
+no shutdown
+
+On Router0:
+interface g0/2
+no shutdown
+
+Wait approximately 30–60 seconds for the OSPF neighbors to form again.
+
+===============================================================================================
+Verification:
+Check OSPF neighbors: show ip ospf neighbor (ospf neighbor with router 2 disappears)
+Check the routing table: show ip route (no longer shows 192.168.20.0/24)
+Then test connectivity: ping 192.168.20.2 (PC0 cannot ping PC3)
+
+The OSPF neighbor relationship with Router2 should be restored and the route to 192.168.20.0/24 should appear again.
+
+===============================================================================================
+Troubleshooting Summary
+
+| Item         | Result                                      |
+| ------------ | ------------------------------------------- |
+| Problem      | OSPF adjacency failure with Router2         |
+| Layer        | Layer 3                                     |
+| Root Cause   | Both Router2 links were shut down           |
+| Fix          | Restored both router-to-router interfaces   |
+| Verification | OSPF neighbor + routing table + ping        |
